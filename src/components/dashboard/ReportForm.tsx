@@ -136,9 +136,9 @@ export function ReportForm({ onSuccess, onCancel }: ReportFormProps) {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
-          <Button type="submit" className="bg-green-600 hover:bg-green-700" disabled={isSubmitting}>
+        <CardFooter className="flex flex-col sm:flex-row justify-end gap-2 p-6">
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={isSubmitting} className="w-full sm:w-auto h-12 font-bold">Cancel</Button>
+          <Button type="submit" className="w-full sm:w-auto bg-green-600 hover:bg-green-700 h-12 font-bold" disabled={isSubmitting}>
             {isSubmitting ? 'Submitting...' : 'Submit Report'}
           </Button>
         </CardFooter>

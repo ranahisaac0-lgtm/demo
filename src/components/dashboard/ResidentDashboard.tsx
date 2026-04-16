@@ -61,7 +61,9 @@ export function ResidentDashboard() {
           <h1 className="text-2xl font-bold text-text-main">My Dashboard</h1>
           <p className="text-sm text-text-muted">Track your reports and view collection status in real-time.</p>
         </div>
-        <ReportDialog />
+        <div className="w-full sm:w-auto">
+          <ReportDialog />
+        </div>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-3">

@@ -92,13 +92,36 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
+  
   html {
     @apply font-sans;
-    }
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground overflow-x-hidden;
+    font-size: clamp(0.875rem, 0.8rem + 0.375vw, 1rem);
+  }
+
+  h1 { @apply text-[clamp(1.875rem,1.5rem+1.875vw,3.5rem)] leading-tight font-extrabold; }
+  h2 { @apply text-[clamp(1.5rem,1.25rem+1.25vw,2.5rem)] leading-tight font-bold; }
+  h3 { @apply text-[clamp(1.25rem,1.1rem+0.75vw,1.75rem)] leading-tight font-bold; }
+
+  /* Touch targets */
+  button, a {
+    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+  }
+  
+  /* Reset for small buttons in UI components */
+  .h-8, .h-9, .h-10, .w-8, .w-9, .w-10, .h-4, .w-4, .h-5, .w-5, .h-6, .w-6 {
+    @apply min-h-0 min-w-0;
+  }
+
+  input, select, textarea {
+    @apply text-base; /* Prevent zoom on iOS */
+  }
 }
 
 @layer components {

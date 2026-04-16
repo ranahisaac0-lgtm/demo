@@ -189,7 +189,8 @@ export function OfficerDashboard() {
               <h3 className="font-bold text-text-main">Recent Activity Log</h3>
               <Button variant="ghost" size="sm" className="text-sleek-blue font-bold">View Full Log</Button>
             </div>
-            <div className="overflow-x-auto">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full sleek-table">
                 <thead>
                   <tr>
@@ -220,6 +221,27 @@ export function OfficerDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+            {/* Mobile List */}
+            <div className="md:hidden divide-y divide-border-sleek">
+              {reports.slice(0, 5).map((report) => (
+                <div key={report.id} className="p-4 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      report.status === 'completed' ? "bg-emerald-500" : "bg-amber-500"
+                    )} />
+                    <span className="font-bold text-sm text-text-main">
+                      {report.status === 'completed' ? 'Collection Finalized' : 'New Report Filed'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted truncate">{report.location.address || 'Unknown'}</p>
+                  <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider">
+                    <span className="text-text-main">{report.assignedCollectorName || 'Unassigned'}</span>
+                    <span className="text-text-muted">{format(new Date(report.createdAt), 'h:mm a')}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

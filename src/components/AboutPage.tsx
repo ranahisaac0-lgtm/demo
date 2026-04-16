@@ -8,7 +8,7 @@ export function AboutPage() {
         <motion.h1 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl"
+          className="mb-6"
         >
           Our Mission for a <span className="text-green-600">Greener</span> Future
         </motion.h1>
@@ -16,7 +16,7 @@ export function AboutPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mb-12 text-lg text-muted-foreground"
+          className="mb-12 text-slate-600"
         >
           EcoTrack was founded on the belief that technology can solve one of our most pressing urban challenges: waste management. We aim to create a seamless connection between citizens and city services.
         </motion.p>

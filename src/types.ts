@@ -13,6 +13,7 @@ export interface UserProfile {
   displayName: string;
   role: UserRole;
   createdAt: string;
+  emailVerified?: boolean;
 }
 
 export interface ReportHistoryItem {

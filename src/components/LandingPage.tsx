@@ -7,14 +7,14 @@ export function LandingPage() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white py-20 lg:py-32">
+      <section className="relative overflow-hidden bg-white py-12 lg:py-32">
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="mb-6 inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700 ring-1 ring-inset ring-green-600/20"
+              className="mb-6 inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs sm:text-sm font-medium text-green-700 ring-1 ring-inset ring-green-600/20"
             >
               Smart Waste Management for Modern Cities
             </motion.div>
@@ -22,7 +22,7 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="mb-6 max-w-4xl text-5xl font-extrabold tracking-tight text-slate-900 sm:text-6xl md:text-7xl"
+              className="mb-6 max-w-4xl"
             >
               Clean Cities, <span className="text-green-600">Trackable</span> Results.
             </motion.h1>
@@ -30,7 +30,7 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="mb-10 max-w-2xl text-lg text-slate-600 sm:text-xl"
+              className="mb-10 max-w-2xl text-slate-600"
             >
               EcoTrack connects residents and waste collectors in real-time. Report issues, track collection, and build a cleaner community together.
             </motion.p>
@@ -38,12 +38,12 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-col gap-4 sm:flex-row"
+              className="flex flex-col gap-4 sm:flex-row w-full sm:w-auto"
             >
-              <Button size="lg" className="h-12 bg-green-600 px-8 text-lg hover:bg-green-700" asChild>
+              <Button size="lg" className="h-14 sm:h-12 bg-green-600 px-8 text-lg hover:bg-green-700 w-full sm:w-auto font-bold rounded-xl" asChild>
                 <Link to="/register">Get Started <ArrowRight className="ml-2 h-5 w-5" /></Link>
               </Button>
-              <Button size="lg" variant="outline" className="h-12 px-8 text-lg" asChild>
+              <Button size="lg" variant="outline" className="h-14 sm:h-12 px-8 text-lg w-full sm:w-auto font-bold rounded-xl" asChild>
                 <Link to="/about">Learn More</Link>
               </Button>
             </motion.div>
@@ -103,11 +103,11 @@ export function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-green-600 py-20 text-white">
+      <section className="bg-green-600 py-16 sm:py-20 text-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-6 text-3xl font-bold sm:text-4xl">Ready to make your city cleaner?</h2>
-          <p className="mb-10 text-lg text-green-50">Join thousands of residents and collectors already using EcoTrack.</p>
-          <Button size="lg" variant="secondary" className="h-12 px-8 text-lg text-green-700 hover:bg-green-50" asChild>
+          <h2 className="mb-6 text-white">Ready to make your city cleaner?</h2>
+          <p className="mb-10 text-lg text-green-50 max-w-xl mx-auto">Join thousands of residents and collectors already using EcoTrack.</p>
+          <Button size="lg" variant="secondary" className="h-14 sm:h-12 px-8 text-lg text-green-700 hover:bg-green-50 w-full sm:w-auto font-bold rounded-xl shadow-xl" asChild>
             <Link to="/register">Create Your Account</Link>
           </Button>
         </div>

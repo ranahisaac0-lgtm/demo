@@ -114,7 +114,8 @@ export function AdminDashboard() {
           </div>
 
           <div className="sleek-panel">
-            <div className="overflow-x-auto">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="sleek-table">
                 <thead>
                   <tr>
@@ -216,6 +217,65 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-border-sleek">
+              {reports.length === 0 ? (
+                <div className="p-8 text-center text-text-muted italic">No reports found.</div>
+              ) : (
+                reports.filter(r => 
+                  r.description.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                  r.location.address?.toLowerCase().includes(searchTerm.toLowerCase())
+                ).map((report) => (
+                  <div key={report.id} className="p-4 space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-bold text-text-main">{report.description}</h4>
+                        <p className="text-xs text-text-muted">{report.reporterName} • {format(new Date(report.createdAt), 'MMM d, yyyy')}</p>
+                      </div>
+                      <span className={cn(
+                        "status-pill",
+                        report.status === 'pending' ? "status-pending" : 
+                        report.status === 'in-progress' ? "status-in-progress" : "status-completed"
+                      )}>
+                        {report.status}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Assignment</p>
+                      {report.status === 'completed' ? (
+                        <div className="flex items-center gap-2 text-sm font-bold text-text-main p-3 bg-slate-50 rounded-xl">
+                          <UserCheck className="h-4 w-4 text-emerald-500" />
+                          {report.assignedCollectorName}
+                        </div>
+                      ) : (
+                        <Select 
+                          value={report.assignedCollectorId || ""} 
+                          onValueChange={(value) => assignCollector(report.id, value)}
+                        >
+                          <SelectTrigger className="w-full h-12 bg-white border-border-sleek rounded-xl text-sm font-bold">
+                            <SelectValue placeholder="Assign Collector" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {collectors.map((c) => (
+                              <SelectItem key={c.uid} value={c.uid} className="text-sm font-bold py-3">
+                                {c.displayName}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="flex-1 h-11 font-bold rounded-xl text-xs">Details</Button>
+                      <Button variant="outline" className="flex-1 h-11 font-bold rounded-xl text-xs text-red-600 border-red-100">Delete</Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </TabsContent>
 
@@ -225,7 +285,8 @@ export function AdminDashboard() {
               <h3 className="font-bold text-text-main">Collectors Management</h3>
               <Button variant="outline" size="sm" className="sleek-card font-bold text-xs h-8">Add New</Button>
             </div>
-            <div className="overflow-x-auto">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="sleek-table">
                 <thead>
                   <tr>
@@ -256,6 +317,78 @@ export function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-border-sleek">
+              {collectors.map((collector) => (
+                <div key={collector.uid} className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-text-main">{collector.displayName}</p>
+                    <p className="text-xs text-text-muted">{collector.email}</p>
+                    <p className="text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-wider">
+                      {reports.filter(r => r.assignedCollectorId === collector.uid && r.status === 'in-progress').length} Active Tasks
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" className="h-9 px-4 font-bold text-xs rounded-xl">Manage</Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="users">
+          <div className="sleek-panel">
+            <div className="sleek-panel-header">
+              <h3 className="font-bold text-text-main">Resident Management</h3>
+              <div className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                {users.filter(u => u.role === 'resident').length} Total Residents
+              </div>
+            </div>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="sleek-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Joined Date</th>
+                    <th>Reports Filed</th>
+                    <th className="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.filter(u => u.role === 'resident').map((resident) => (
+                    <tr key={resident.uid} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="font-bold text-text-main">{resident.displayName}</td>
+                      <td className="text-sm text-text-muted">{resident.email}</td>
+                      <td className="text-sm text-text-muted">
+                        {resident.createdAt ? format(new Date(resident.createdAt), 'MMM d, yyyy') : 'N/A'}
+                      </td>
+                      <td className="text-sm font-bold text-text-main">
+                        {reports.filter(r => r.reporterId === resident.uid).length}
+                      </td>
+                      <td className="text-right">
+                        <Button variant="ghost" size="sm" className="font-bold text-sleek-blue text-xs">View Activity</Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-border-sleek">
+              {users.filter(u => u.role === 'resident').map((resident) => (
+                <div key={resident.uid} className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-text-main">{resident.displayName}</p>
+                    <p className="text-xs text-text-muted">{resident.email}</p>
+                    <p className="text-[10px] font-bold text-blue-600 mt-1 uppercase tracking-wider">
+                      {reports.filter(r => r.reporterId === resident.uid).length} Reports Filed
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" className="h-9 px-4 font-bold text-xs rounded-xl">View</Button>
+                </div>
+              ))}
             </div>
           </div>
         </TabsContent>

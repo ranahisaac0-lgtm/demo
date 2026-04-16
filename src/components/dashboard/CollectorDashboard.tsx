@@ -158,8 +158,19 @@ export function CollectorDashboard() {
                           <Check className="mr-2 h-4 w-4" /> Complete Task
                         </Button>
                       )}
-                      <Button variant="outline" className="flex-1 sleek-card h-11 font-bold">
-                        View Details
+                      <Button 
+                        variant="outline" 
+                        className="flex-1 sleek-card h-11 font-bold"
+                        onClick={() => {
+                          const { lat, lng } = task.location;
+                          if (lat && lng) {
+                            window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
+                          } else {
+                            toast.error('Coordinates not available for this task');
+                          }
+                        }}
+                      >
+                        <Navigation className="mr-2 h-4 w-4" /> Open in Maps
                       </Button>
                     </div>
                   </div>
