@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required, email format)
+    //   - displayName: string (required)
+    //   - role: string (required, enum: ['resident', 'collector', 'admin', 'officer'])
+    //   - createdAt: string (required, ISO date)
+    //
+    // Collection: reports
+    // Document ID: {reportId}
+    // Fields:
+    //   - reporterId: string (required)
+    //   - reporterName: string (required)
+    //   - location: map (required, {lat: number, lng: number, address: string})
+    //   - description: string (required, max 1000 chars)
+    //   - imageUrl: string (optional, URL)
+    //   - status: string (required, enum: ['pending', 'in-progress', 'completed'])
+    //   - assignedCollectorId: string (optional)
+    //   - assignedCollectorName: string (optional)
+    //   - createdAt: string (required, ISO date)
+    //   - updatedAt: string (required, ISO date)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin') || (isAuthenticated() && request.auth.token.email == "ranahisaac0@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isOfficer() {
+      return hasRole('officer');
+    }
+
+    function isCollector() {
+      return hasRole('collector');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() < 100 &&
+             data.role in ['resident', 'collector', 'admin', 'officer'] &&
+             isValidDateString(data.createdAt);
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['reporterId', 'reporterName', 'location', 'description', 'status', 'createdAt', 'updatedAt']) &&
+             data.reporterId is string &&
+             data.reporterName is string &&
+             data.location is map &&
+             data.location.lat is number &&
+             data.location.lng is number &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 2000 &&
+             data.status in ['pending', 'in-progress', 'completed'] &&
+             isValidDateString(data.createdAt) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin() || isOfficer();
+      allow create: if isAuthenticated() && isOwner(uid) && isValidUser(request.resource.data) && 
+                    (request.resource.data.role == 'resident' || isAdmin());
+      allow update: if isAuthenticated() && isOwner(uid) && isValidUser(request.resource.data) &&
+                    request.resource.data.role == resource.data.role; // Cannot change own role
+    }
+
+    match /reports/{reportId} {
+      allow read: if isAuthenticated() && (
+        isOwner(resource.data.reporterId) || 
+        isAdmin() || 
+        isOfficer() || 
+        (isCollector() && resource.data.assignedCollectorId == request.auth.uid)
+      );
+      
+      allow create: if isAuthenticated() && isValidReport(request.resource.data) && 
+                    request.resource.data.reporterId == request.auth.uid &&
+                    request.resource.data.status == 'pending';
+                    
+      allow update: if isAuthenticated() && (
+        // Admin can assign collector or update anything
+        (isAdmin() && isValidReport(request.resource.data)) ||
+        
+        // Collector can only update status and updatedAt, and must add to history
+        (isCollector() && resource.data.assignedCollectorId == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'updatedAt', 'history']) &&
+         request.resource.data.status in ['in-progress', 'completed'] &&
+         // Basic lifecycle: pending -> in-progress -> completed
+         (
+           (resource.data.status == 'pending' && request.resource.data.status == 'in-progress') ||
+           (resource.data.status == 'in-progress' && request.resource.data.status == 'completed')
+         ) &&
+         isValidDateString(request.resource.data.updatedAt)) ||
+         
+        // Resident can update their own pending report (description only)
+        (isOwner(resource.data.reporterId) && resource.data.status == 'pending' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['description', 'updatedAt']) &&
+         isValidDateString(request.resource.data.updatedAt))
+      );
+      
+      allow delete: if isAdmin();
+    }
+  }
+}

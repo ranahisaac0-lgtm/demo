@@ -1,0 +1,6 @@
+{
+  "name": "EcoTrack: Garbage Management System",
+  "description": "A real-time garbage tracking and management platform connecting residents, collectors, and administrators for efficient waste disposal.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}
